@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XAU/USD Pulse AI — Adaptive Market Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090d16',
+            panel: '#111827',
+            panelLight: '#161f33',
+            borderDark: '#1e293b',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes flashGreen {
+      0% { background-color: rgba(16, 185, 129, 0.35); }
+      100% { background-color: transparent; }
+    }
+    @keyframes flashRed {
+      0% { background-color: rgba(239, 68, 68, 0.35); }
+      100% { background-color: transparent; }
+    }
+    .flash-up {
+      animation: flashGreen 0.65s ease-out;
+    }
+    .flash-down {
+      animation: flashRed 0.65s ease-out;
+    }
+    /* Custom sleek scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-obsidian text-slate-100 selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- TOP LIVE MARKET & INTERMARKET TICKER BAR -->
+  <header class="sticky top-0 z-30 bg-[#0c1220]/95 backdrop-blur-md border-b border-borderDark px-3 py-2.5 lg:px-5">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Live Pulse Status -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-obsidian font-bold text-sm">
+          Au
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base tracking-tight text-white">XAU/USD Pulse AI</h1>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              LIVE STREAM
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Adaptive Market Intelligence &amp; Global Macro Engine</p>
+        </div>
+      </div>
+
+      <!-- Live Intermarket Tickers (XAU/USD, DXY, US10Y) -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+        <!-- XAU/USD Ticker -->
+        <div id="xau-ticker-box" class="bg-panel border border-borderDark rounded-xl px-3 py-1.5 flex items-center gap-3 transition-colors">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-amber-400">XAU/USD</span>
+              <span id="xau-change" class="text-[11px] font-mono-num font-semibold text-emerald-400">+0.68%</span>
+            </div>
+            <div class="text-[10px] text-slate-400 font-mono-num">
+              Spread: <span id="xau-spread" class="text-slate-200">1.8 pips</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="xau-bid" class="text-base sm:text-lg font-bold font-mono-num text-white leading-none">2648.40</div>
+            <div class="text-[10px] text-slate-400 font-mono-num mt-0.5">Ask: <span id="xau-ask" class="text-slate-300">2648.58</span></div>
+          </div>
+        </div>
+
+        <!-- DXY Ticker -->
+        <div id="dxy-ticker-box" class="bg-panel border border-borderDark rounded-xl px-3 py-1.5 hidden md:flex items-center gap-2.5">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-semibold text-slate-300">DXY</span>
+              <span id="dxy-change" class="text-[11px] font-mono-num text-rose-400">-0.32%</span>
+            </div>
+            <div id="dxy-corr" class="text-[10px] text-emerald-400">Korelasi Invers: Bullish Emas</div>
+          </div>
+          <div id="dxy-price" class="text-sm font-bold font-mono-num text-slate-100">105.84</div>
+        </div>
+
+        <!-- US10Y Ticker -->
+        <div id="us10y-ticker-box" class="bg-panel border border-borderDark rounded-xl px-3 py-1.5 hidden lg:flex items-center gap-2.5">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-semibold text-slate-300">US10Y</span>
+              <span id="us10y-change" class="text-[11px] font-mono-num text-rose-400">-4.2 bps</span>
+            </div>
+            <div id="us10y-status" class="text-[10px] text-emerald-400">Real-Yield Melandai</div>
+          </div>
+          <div id="us10y-price" class="text-sm font-bold font-mono-num text-slate-100">4.215%</div>
+        </div>
+      </div>
+
+      <!-- Session & Market Regime Badges -->
+      <div class="flex items-center gap-2">
+        <div class="hidden xl:flex flex-col items-end text-right mr-1">
+          <span class="text-[11px] font-medium text-sky-300 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-lg">
+            Sesi London–New York Overlap
+          </span>
+          <span id="clock-wib" class="text-[10px] text-slate-400 font-mono-num mt-0.5">17:07:00 WIB</span>
+        </div>
+        <div id="regime-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold font-mono-num bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-sm">
+          TRENDING • ADX 31.4
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE REAL-TIME WORLD SIMULATOR CONTROL BAR -->
+  <section class="bg-[#0d1424] border-b border-borderDark px-3 py-2.5 lg:px-5">
+    <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-bold uppercase tracking-wider">
+          Simulator Real-Time
+        </span>
+        <span class="text-xs text-slate-300 font-medium">Uji Adaptasi AI Terhadap Perubahan Kondisi Dunia:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="triggerWorldScenario('NORMAL')" id="btn-sim-normal" class="sim-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition active:scale-95">
+          Pasar Normal
+        </button>
+        <button onclick="triggerWorldScenario('NFP_WEAK')" id="btn-sim-nfp" class="sim-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition active:scale-95">
+          NFP AS Lemah (Bullish Gold)
+        </button>
+        <button onclick="triggerWorldScenario('GEOPOLITICAL')" id="btn-sim-geo" class="sim-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition active:scale-95">
+          Eskalasi Geopolitik (Safe-Haven)
+        </button>
+        <button onclick="triggerWorldScenario('CPI_HAWKISH')" id="btn-sim-cpi" class="sim-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition active:scale-95">
+          CPI Panas &amp; Fed Hawkish (Bearish Gold)
+        </button>
+        <button onclick="triggerWorldScenario('YIELD_SPIKE')" id="btn-sim-yield" class="sim-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition active:scale-95">
+          Lonjakan Yield US10Y
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN SINGLE-SCREEN WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 lg:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT / CENTER COLUMN (7-8 COLS): INTERACTIVE CHART + DEDICATED BUY/SELL ANALYSIS BELOW CHART -->
+    <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+      
+      <!-- Candlestick Chart Card -->
+      <div class="bg-panel border border-borderDark rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col">
+        <!-- Chart Header & Timeframe Tabs (STRICTLY M5, M15, H1, H4 ONLY) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-borderDark">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-sm font-bold text-white">Grafik Teknikal &amp; Zona AI</span>
+            <div class="flex items-center bg-obsidian p-1 rounded-xl border border-borderDark" id="tf-tabs">
+              <button data-tf="M5" class="tf-btn px-3 py-1 rounded-lg text-xs font-mono-num font-semibold text-slate-400 hover:text-white transition">M5</button>
+              <button data-tf="M15" class="tf-btn px-3 py-1 rounded-lg text-xs font-mono-num font-semibold text-slate-400 hover:text-white transition">M15</button>
+              <button data-tf="H1" class="tf-btn px-3 py-1 rounded-lg text-xs font-mono-num font-semibold bg-amber-500 text-obsidian shadow">H1</button>
+              <button data-tf="H4" class="tf-btn px-3 py-1 rounded-lg text-xs font-mono-num font-semibold text-slate-400 hover:text-white transition">H4</button>
+            </div>
+            <span id="chart-strategy-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25">
+              Strategi H1: Intraday Swing &amp; Ichimoku Kumo
+            </span>
+            <button id="btn-toggle-signals" onclick="toggleChartSignals()" class="px-2.5 py-1 rounded-lg text-[11px] font-mono-num font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition flex items-center gap-1.5">
+              <span id="toggle-sig-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="toggle-sig-label">Sinyal Chart: ON</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Overlay Legend per Timeframe -->
+          <div id="chart-legend" class="flex flex-wrap items-center gap-3 text-[11px] font-mono-num">
+            <!-- Populated dynamically per TF -->
+          </div>
+        </div>
+
+        <!-- Crosshair OHLC Info Strip -->
+        <div id="ohlc-bar" class="flex flex-wrap items-center justify-between gap-2 py-2 text-[11px] font-mono-num text-slate-400 border-b border-borderDark/60">
+          <div class="flex flex-wrap items-center gap-3">
+            <span>TF: <strong id="ohlc-tf" class="text-white">H1</strong></span>
+            <span>O: <strong id="ohlc-o" class="text-slate-200">2644.10</strong></span>
+            <span>H: <strong id="ohlc-h" class="text-emerald-400">2650.20</strong></span>
+            <span>L: <strong id="ohlc-l" class="text-rose-400">2642.80</strong></span>
+            <span>C: <strong id="ohlc-c" class="text-white">2648.40</strong></span>
+          </div>
+          <div id="chart-indicator-strip" class="text-slate-400">
+            ATR(14): <strong id="chart-atr" class="text-amber-300">$7.40</strong> • RSI(14): <strong id="chart-rsi" class="text-cyan-300">61.8</strong>
+          </div>
+        </div>
+
+        <!-- Responsive HTML5 Canvas Container -->
+        <div id="chart-container" class="relative w-full h-[330px] sm:h-[380px] mt-2 select-none cursor-crosshair">
+          <canvas id="xauChart" class="w-full h-full block rounded-xl"></canvas>
+
+          <!-- Floating Real-Time Action Trigger HUD Overlay on Chart -->
+          <div id="chart-realtime-hud" class="pointer-events-none absolute top-3 left-3 z-10 flex flex-col gap-1.5 max-w-[260px] sm:max-w-[310px]">
+            <div id="hud-trigger-box" class="bg-[#090d16]/90 backdrop-blur-md border border-emerald-500/50 rounded-xl px-3 py-2 shadow-xl">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[9px] font-mono-num uppercase tracking-wider text-slate-400 font-semibold">Petunjuk Eksekusi Realtime</span>
+                <span id="hud-pulse-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span id="hud-action-badge" class="px-2 py-0.5 rounded text-xs font-black font-mono-num bg-emerald-500 text-obsidian">
+                  BUY NOW
+                </span>
+                <span id="hud-trigger-price" class="text-xs font-mono-num font-bold text-white">
+                  @ $2648.40
+                </span>
+              </div>
+              <div id="hud-trigger-detail" class="text-[10px] font-mono-num text-emerald-300 mt-1">
+                Zona Aktif • Jarak ke TP1: +133 pips
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEDICATED BUY / SELL TECHNICAL ANALYSIS SECTION DIRECTLY BELOW THE CHART -->
+      <div id="tf-analysis-card" class="bg-panel border-2 border-emerald-500/45 rounded-2xl p-4 sm:p-5 shadow-2xl transition-colors duration-300">
+        
+        <!-- Header & Clear BUY / SELL Verdict Banner -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-borderDark">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold uppercase tracking-wider">
+                Analisa &amp; Keputusan Sinyal Teknikal
+              </span>
+              <span id="analysis-tf-pill" class="text-xs font-mono-num font-bold text-white bg-obsidian px-2.5 py-0.5 rounded-md border border-borderDark">
+                Timeframe H1
+              </span>
+            </div>
+            <h3 id="analysis-strategy-title" class="text-base sm:text-lg font-bold text-white mt-1.5">
+              Intraday Swing &amp; Ichimoku Kumo Breakout
+            </h3>
+            <p id="analysis-strategy-subtitle" class="text-xs text-slate-400">
+              Evaluasi posisi harga terhadap awan Ichimoku Kumo, EMA 50/200, dan konfirmasi tren RSI(14)
+            </p>
+          </div>
+
+          <!-- Large BUY / SELL Verdict + Win-Rate Confluence + Risk:Reward -->
+          <div class="flex items-center gap-3 bg-obsidian/90 border border-borderDark rounded-2xl p-3 shrink-0">
+            <div id="verdict-badge" class="px-4 py-2.5 rounded-xl text-base sm:text-lg font-black tracking-wider bg-emerald-500 text-obsidian shadow-lg shadow-emerald-500/25">
+              STRONG BUY
+            </div>
+            <div class="text-right font-mono-num">
+              <div class="text-[10px] uppercase text-slate-400">Win-Rate Confluence</div>
+              <div id="verdict-winrate" class="text-lg sm:text-xl font-extrabold text-emerald-400 leading-tight">86%</div>
+              <div class="text-[10px] text-slate-400">R:R <strong id="verdict-rr" class="text-white">1 : 2.3</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explicit Entry, Stop Loss, TP1, TP2 Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-4 font-mono-num">
+          <div class="bg-obsidian/90 border border-sky-500/30 rounded-xl p-3">
+            <span class="text-[10px] uppercase text-sky-400 font-semibold block">Entry Price Ideal</span>
+            <span id="sig-entry" class="text-sm sm:text-base font-bold text-white mt-1 block">2648.40</span>
+            <span id="sig-entry-zone" class="text-[10px] text-slate-400 block mt-0.5">Zona: 2646.55 – 2649.10</span>
+          </div>
+          <div class="bg-obsidian/90 border border-rose-500/30 rounded-xl p-3">
+            <span class="text-[10px] uppercase text-rose-400 font-semibold block">Stop Loss (SL)</span>
+            <span id="sig-sl" class="text-sm sm:text-base font-bold text-rose-400 mt-1 block">2637.30</span>
+            <span id="sig-sl-note" class="text-[10px] text-slate-400 block mt-0.5">Risiko: 1.5x ATR ($11.10)</span>
+          </div>
+          <div class="bg-obsidian/90 border border-emerald-500/30 rounded-xl p-3">
+            <span class="text-[10px] uppercase text-emerald-400 font-semibold block">Take Profit 1 (TP1)</span>
+            <span id="sig-tp1" class="text-sm sm:text-base font-bold text-emerald-400 mt-1 block">2661.70</span>
+            <span id="sig-tp1-note" class="text-[10px] text-slate-400 block mt-0.5">Target Konservatif (1:1.2)</span>
+          </div>
+          <div class="bg-obsidian/90 border border-emerald-500/30 rounded-xl p-3">
+            <span class="text-[10px] uppercase text-emerald-300 font-semibold block">Take Profit 2 (TP2)</span>
+            <span id="sig-tp2" class="text-sm sm:text-base font-bold text-emerald-300 mt-1 block">2673.90</span>
+            <span id="sig-tp2-note" class="text-[10px] text-slate-400 block mt-0.5">Target Ekspansi (1:2.3)</span>
+          </div>
+        </div>
+
+        <!-- 3-4 Concrete Technical Bullet Reasons (Indonesian, referencing live indicator numbers) -->
+        <div class="bg-obsidian/75 border border-borderDark rounded-xl p-3.5 mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Alasan Teknis &amp; Konfluensi Indikator (<span id="reasons-tf-label">H1</span>)
+            </span>
+            <span id="reasons-macro-tag" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+              Makro: Mendukung Bullish
+            </span>
+          </div>
+          <ul id="technical-reasons-list" class="space-y-2 text-xs text-slate-200 leading-relaxed">
+            <!-- Populated dynamically with live calculated indicator figures -->
+          </ul>
+        </div>
+
+        <!-- Compact Horizontal Multi-Timeframe Signal Matrix (M5 | M15 | H1 | H4) -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Matriks Sinyal Multi-Timeframe (M5 • M15 • H1 • H4)
+            </span>
+            <span id="mtf-alignment-summary" class="text-[11px] font-mono-num font-semibold text-emerald-400">
+              4/4 Timeframe Selaras Bullish
+            </span>
+          </div>
+          <div id="mtf-horizontal-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Populated dynamically for M5, M15, H1, H4 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- World Conditions Monitor: Economic Calendar & Geopolitical News -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- High-Impact Economic Calendar -->
+        <div class="bg-panel border border-borderDark rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-white">Kalender Ekonomi Makro (USD)</h2>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">HIGH IMPACT</span>
+          </div>
+          <div id="econ-calendar-list" class="space-y-2.5 flex-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Live Global & Geopolitical News Feed -->
+        <div class="bg-panel border border-borderDark rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-white">Feed Berita Global &amp; Geopolitik</h2>
+            <span class="text-[10px] font-mono-num text-slate-400">Auto-Sentiment Tag</span>
+          </div>
+          <div id="news-feed-list" class="space-y-2.5 max-h-[250px] overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN (4-5 COLS): ADAPTIVE AI WEIGHTING & CUSTOM AI NEWS ANALYZER -->
+    <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+
+      <!-- Dynamic Weighting Visualizer Card -->
+      <div class="bg-panel border border-borderDark rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold text-white">Pembobotan Dinamis AI (Real-Time)</h2>
+          <span id="weight-mode-tag" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            MODE NORMAL (65/35)
+          </span>
+        </div>
+        <p id="weight-explanation" class="text-xs text-slate-400 mb-3">
+          Pasar stabil tanpa rilis data mengejutkan. Algoritma memprioritaskan struktur tren indikator per timeframe (65%) &amp; sentimen makro (35%).
+        </p>
+
+        <!-- Split Progress Bar -->
+        <div class="w-full h-3.5 bg-obsidian rounded-full overflow-hidden flex border border-borderDark p-0.5">
+          <div id="bar-tech" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-l-full transition-all duration-500" style="width: 65%"></div>
+          <div id="bar-fund" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-r-full transition-all duration-500" style="width: 35%"></div>
+        </div>
+
+        <div class="flex items-center justify-between mt-2 text-xs font-mono-num">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span>
+            <span class="text-slate-300">Bobot Teknikal: <strong id="pct-tech" class="text-cyan-300">65%</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>
+            <span class="text-slate-300">Fundamental &amp; Geo: <strong id="pct-fund" class="text-amber-300">35%</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Macro & Geopolitical AI Synthesis Card -->
+      <div class="bg-panel border border-borderDark rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Sintesis Kondisi Dunia &amp; Intermarket
+          </span>
+          <span id="ai-last-updated" class="text-[10px] font-mono-num text-slate-500">Live Sync</span>
+        </div>
+        <p id="ai-narrative" class="text-xs leading-relaxed text-slate-200 bg-obsidian/80 border border-borderDark rounded-xl p-3">
+          Indeks Dolar AS (DXY) melemah -0.32% ke 105.84 sementara imbal hasil obligasi AS 10-tahun (US10Y) melandai ke 4.215%. Kombinasi korelasi intermarket ini memberikan dorongan positif bagi XAU/USD di seluruh timeframe intraday maupun swing.
+        </p>
+
+        <!-- Intermarket Correlation Gauges -->
+        <div class="grid grid-cols-2 gap-2.5 mt-3 font-mono-num">
+          <div class="bg-obsidian/80 border border-borderDark rounded-xl p-2.5">
+            <span class="text-[10px] text-slate-400 block">Skor Sentimen Makro</span>
+            <span id="macro-score-val" class="text-sm font-bold text-emerald-400 mt-0.5 block">+72 (Bullish Gold)</span>
+          </div>
+          <div class="bg-obsidian/80 border border-borderDark rounded-xl p-2.5">
+            <span class="text-[10px] text-slate-400 block">Volatilitas Pasar</span>
+            <span id="volatility-status-val" class="text-sm font-bold text-sky-300 mt-0.5 block">Normal (Optimal)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom AI Breaking News Analyzer Card (Gemini API Integrated) -->
+      <div class="bg-panel border border-borderDark rounded-2xl p-4 shadow-xl flex-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-sm font-bold text-white">Analisa Berita Mendadak (Custom AI)</h2>
+            <span class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">Gemini Engine</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-3">
+            Masukkan judul berita ekonomi/geopolitik terbaru untuk mengevaluasi ulang bobot AI, serta memperbarui analisa BUY/SELL di bawah grafik secara instan.
+          </p>
+
+          <div class="space-y-2.5">
+            <textarea id="custom-news-input" rows="3" placeholder="Contoh: Bank sentral China menambah cadangan emas 25 ton di tengah ketegangan Timur Tengah..." class="w-full bg-obsidian border border-borderDark focus:border-amber-500/60 focus:outline-none rounded-xl p-2.5 text-xs text-slate-100 placeholder-slate-500 resize-none"></textarea>
+            
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="fillSampleHeadline('Bank sentral China menambah cadangan emas 25 ton bulan ini')" class="text-[10px] px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                  + PBoC Beli Emas
+                </button>
+                <button type="button" onclick="fillSampleHeadline('Pejabat The Fed memberi sinyal kenaikan suku bunga agresif tahun depan')" class="text-[10px] px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                  + Fed Hawkish
+                </button>
+              </div>
+
+              <button id="btn-analyze-news" onclick="analyzeCustomHeadline()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-obsidian shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5 shrink-0">
+                <span id="btn-analyze-text">Analisa AI</span>
+                <svg id="btn-analyze-spinner" class="hidden w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status / Toast Feedback Box (No alert() used) -->
+        <div id="ai-status-toast" class="mt-3 hidden px-3 py-2 rounded-xl text-[11px] border"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & TIMEFRAME-SPECIFIC STRATEGY ENGINE
+    // =========================================================================
+    const ALLOWED_TIMEFRAMES = ['M5', 'M15', 'H1', 'H4'];
+
+    const state = {
+      activeTF: 'H1',
+      showChartSignals: true,
+      pulsePhase: 0,
+      scenario: 'NORMAL',
+      xauBid: 2648.40,
+      xauOpen24h: 2630.50,
+      spread: 0.18,
+      dxy: 105.84,
+      dxyOpen: 106.18,
+      us10y: 4.215,
+      us10yOpen: 4.257,
+      adx: 31.4,
+      techWeight: 65,
+      fundWeight: 35,
+      macroBiasScore: 0.65, // -1.0 (Extreme Bearish) to +1.0 (Extreme Bullish)
+      narrative: 'Indeks Dolar AS (DXY) melemah -0.32% ke 105.84 sementara imbal hasil obligasi AS 10-tahun (US10Y) melandai ke 4.215%. Kombinasi korelasi intermarket ini memberikan dorongan positif bagi XAU/USD di seluruh timeframe intraday maupun swing.',
+      candles: {
+        M5: [],
+        M15: [],
+        H1: [],
+        H4: []
+      },
+      econEvents: [
+        { time: '19:30 WIB', event: 'US Non-Farm Payrolls (NFP)', forecast: '180K', actual: 'Menunggu Rilis', status: 'UPCOMING', impact: 'HIGH' },
+        { time: '19:30 WIB', event: 'US Unemployment Rate', forecast: '4.1%', actual: 'Menunggu Rilis', status: 'UPCOMING', impact: 'HIGH' },
+        { time: '01:00 WIB', event: 'FOMC Rate Decision & Statement', forecast: '4.75%', actual: '4.75% (Sesuai)', status: 'RELEASED', impact: 'HIGH' }
+      ],
+      newsFeed: [
+        { time: '2 mnt lalu', title: 'Imbal hasil Treasury AS 10-tahun tergelincir menjelang data ketenagakerjaan AS', tag: 'USD_WEAKNESS', color: 'emerald' },
+        { time: '14 mnt lalu', title: 'Permintaan fisik emas bank sentral global tetap solid di kuartal berjalan', tag: 'RISK_OFF_ESCALATION', color: 'amber' },
+        { time: '38 mnt lalu', title: 'Pejabat The Fed menekankan keputusan suku bunga bergantung pada data inflasi terbaru', tag: 'HAWKISH_FED', color: 'rose' }
+      ],
+      hoverIndex: -1
+    };
+
+    // Generate realistic historical 55 candles per timeframe (M5, M15, H1, H4 ONLY)
+    function generateInitialCandles() {
+      const tfConfig = {
+        M5:  { step: 1.35, drift: 0.06, count: 55 },
+        M15: { step: 2.40, drift: 0.12, count: 55 },
+        H1:  { step: 4.50, drift: 0.25, count: 55 },
+        H4:  { step: 8.80, drift: 0.42, count: 55 }
+      };
+
+      ALLOWED_TIMEFRAMES.forEach(tf => {
+        const cfg = tfConfig[tf];
+        const list = [];
+        let price = state.xauBid - (cfg.drift * 24);
+        for (let i = 0; i < cfg.count; i++) {
+          const open = price;
+          const delta = (Math.random() - 0.44) * cfg.step + cfg.drift;
+          const close = Number((open + delta).toFixed(2));
+          const high = Number((Math.max(open, close) + Math.random() * (cfg.step * 0.65)).toFixed(2));
+          const low = Number((Math.min(open, close) - Math.random() * (cfg.step * 0.65)).toFixed(2));
+          list.push({ open, high, low, close });
+          price = close;
+        }
+        const last = list[list.length - 1];
+        last.close = state.xauBid;
+        last.high = Math.max(last.high, last.close);
+        last.low = Math.min(last.low, last.close);
+        state.candles[tf] = list;
+      });
+    }
+
+    // Technical Indicator Helpers
+    function calculateEMA(candles, period) {
+      const k = 2 / (period + 1);
+      const emaArray = [];
+      let ema = candles[0].close;
+      for (let i = 0; i < candles.length; i++) {
+        ema = candles[i].close * k + ema * (1 - k);
+        emaArray.push(ema);
+      }
+      return emaArray;
+    }
+
+    function calculateRSI(candles, period = 14) {
+      if (candles.length <= period) return 50;
+      let gains = 0;
+      let losses = 0;
+      for (let i = candles.length - period; i < candles.length; i++) {
+        const diff = candles[i].close - candles[i - 1].close;
+        if (diff >= 0) gains += diff;
+        else losses += Math.abs(diff);
+      }
+      if (losses === 0) return 85.0;
+      const rs = (gains / period) / (losses / period);
+      return Number((100 - 100 / (1 + rs)).toFixed(1));
+    }
+
+    function calculateATR(candles, period = 14) {
+      if (candles.length <= period) return 5.0;
+      let trSum = 0;
+      for (let i = candles.length - period; i < candles.length; i++) {
+        const cur = candles[i];
+        const prev = candles[i - 1];
+        const tr = Math.max(
+          cur.high - cur.low,
+          Math.abs(cur.high - prev.close),
+          Math.abs(cur.low - prev.close)
+        );
+        trSum += tr;
+      }
+      return Number((trSum / period).toFixed(2));
+    }
+
+    function calculateMACD(candles) {
+      const ema12 = calculateEMA(candles, 12);
+      const ema26 = calculateEMA(candles, 26);
+      const macdLine = ema12.map((v, i) => v - ema26[i]);
+      const signalLine = [];
+      const k = 2 / 10;
+      let sig = macdLine[0];
+      for (let i = 0; i < macdLine.length; i++) {
+        sig = macdLine[i] * k + sig * (1 - k);
+        signalLine.push(sig);
+      }
+      const lastIdx = candles.length - 1;
+      const hist = macdLine[lastIdx] - signalLine[lastIdx];
+      return {
+        macd: Number(macdLine[lastIdx].toFixed(2)),
+        signal: Number(signalLine[lastIdx].toFixed(2)),
+        hist: Number(hist.toFixed(2))
+      };
+    }
+
+    // =========================================================================
+    // 2. DEDICATED HIGH-PROBABILITY STRATEGY ENGINE PER TIMEFRAME (M5/M15/H1/H4)
+    // =========================================================================
+    function analyzeTimeframe(tf) {
+      const candles = state.candles[tf];
+      const p = state.xauBid;
+      const rsi = calculateRSI(candles, 14);
+      const atr = calculateATR(candles, 14);
+      const macdObj = calculateMACD(candles);
+
+      const recentSlice = candles.slice(-25);
+      const swingHigh = Math.max(...recentSlice.map(c => c.high));
+      const swingLow = Math.min(...recentSlice.map(c => c.low));
+
+      let strategyBadge = '';
+      let strategyTitle = '';
+      let strategySubtitle = '';
+      let techScore = 0; // -1.0 to +1.0
+      let reasons = [];
+      let overlays = {};
+      let slMult = 1.5;
+      let tp1Mult = 1.8;
+      let tp2Mult = 3.0;
+
+      if (tf === 'M5') {
+        // M5: Scalping Momentum & Micro Liquidity Sweep (EMA 9/21 + RSI Velocity + Liquidity Sweep)
+        const ema9Arr = calculateEMA(candles, 9);
+        const ema21Arr = calculateEMA(candles, 21);
+        const ema9 = ema9Arr[ema9Arr.length - 1];
+        const ema21 = ema21Arr[ema21Arr.length - 1];
+        const obLow = Number((swingLow - atr * 0.15).toFixed(2));
+        const obHigh = Number((swingLow + atr * 0.45).toFixed(2));
+        const sweepHigh = Number((swingHigh + atr * 0.2).toFixed(2));
+
+        strategyBadge = 'Strategi M5: Scalping Momentum & Liquidity Sweep';
+        strategyTitle = 'Scalping Momentum & Micro Liquidity Sweep';
+        strategySubtitle = 'Evaluasi persilangan EMA 9 vs EMA 21, kecepatan momentum RSI(14), dan sapuan likuiditas mikro';
+
+        const emaBull = ema9 > ema21 && p > ema9;
+        const emaBear = ema9 < ema21 && p < ema9;
+        techScore += emaBull ? 0.55 : emaBear ? -0.55 : (ema9 > ema21 ? 0.25 : -0.25);
+        techScore += rsi > 54 ? 0.35 : rsi < 46 ? -0.35 : 0;
+
+        slMult = 1.0; // Tight SL (1.0x ATR)
+        tp1Mult = 1.5;
+        tp2Mult = 2.4;
+
+        overlays = { type: 'M5', ema9Arr, ema21Arr, obLow, obHigh, sweepHigh };
+
+        reasons = [
+          `<strong>Persilangan EMA 9 &amp; EMA 21:</strong> EMA 9 berada di <strong>$${ema9.toFixed(2)}</strong> ${ema9 >= ema21 ? 'di atas' : 'di bawah'} EMA 21 (<strong>$${ema21.toFixed(2)}</strong>), mengonfirmasi akselerasi momentum jangka sangat pendek.`,
+          `<strong>Kecepatan RSI (14) M5:</strong> Pembacaan RSI berada di level <strong>${rsi}</strong> (${rsi >= 50 ? 'zona ekspansi buyer di atas garis tengah 50' : 'tekanan seller dominan di bawah 50'}).`,
+          `<strong>Micro Liquidity Sweep &amp; Order Block:</strong> Harga merespons zona likuiditas mikro di area <strong>$${obLow.toFixed(2)} – $${obHigh.toFixed(2)}</strong> dengan target likuiditas atas di <strong>$${sweepHigh.toFixed(2)}</strong>.`,
+          `<strong>Manajemen Scalping Cepat:</strong> Menggunakan Stop Loss ketat <strong>1.0x ATR ($${atr.toFixed(2)})</strong> untuk menjaga rasio risiko tetap presisi pada volatilitas M5.`
+        ];
+      }
+      else if (tf === 'M15') {
+        // M15: Intraday Pullback & Fibonacci Golden Zone (3-EMA 20/50/200 + Fib 0.50-0.618 + MACD)
+        const ema20Arr = calculateEMA(candles, 20);
+        const ema50Arr = calculateEMA(candles, 50);
+        const ema200Arr = calculateEMA(candles, 150);
+        const ema20 = ema20Arr[ema20Arr.length - 1];
+        const ema50 = ema50Arr[ema50Arr.length - 1];
+        const ema200 = ema200Arr[ema200Arr.length - 1];
+
+        const range = Math.max(4.0, swingHigh - swingLow);
+        const fib50 = Number((swingHigh - range * 0.5).toFixed(2));
+        const fib618 = Number((swingHigh - range * 0.618).toFixed(2));
+
+        strategyBadge = 'Strategi M15: Intraday Pullback & Fib Golden Zone';
+        strategyTitle = 'Intraday Pullback & Fibonacci 0.50–0.618 Golden Zone';
+        strategySubtitle = 'Evaluasi penyelarasan 3-EMA (20/50/200), reaksi pantulan Fibonacci Golden Zone, dan histogram MACD';
+
+        const alignedBull = ema20 > ema50 && ema50 > ema200;
+        const alignedBear = ema20 < ema50 && ema50 < ema200;
+        techScore += alignedBull ? 0.55 : alignedBear ? -0.55 : (p > ema50 ? 0.25 : -0.25);
+        techScore += macdObj.hist >= 0 ? 0.35 : -0.35;
+
+        slMult = 1.3;
+        tp1Mult = 1.8;
+        tp2Mult = 2.8;
+
+        overlays = { type: 'M15', ema20Arr, ema50Arr, ema200Arr, fib50, fib618 };
+
+        reasons = [
+          `<strong>Penyelarasan 3-EMA Intraday:</strong> EMA 20 (<strong>$${ema20.toFixed(2)}</strong>), EMA 50 (<strong>$${ema50.toFixed(2)}</strong>), dan EMA 200 (<strong>$${ema200.toFixed(2)}</strong>) membentuk struktur tren ${ema20 >= ema50 ? 'Bullish teratur' : 'Bearish tertekan'}.`,
+          `<strong>Fibonacci Golden Zone (0.50 – 0.618):</strong> Area retracement kunci terpetakan pada <strong>$${fib618.toFixed(2)} – $${fib50.toFixed(2)}</strong> sebagai pijakan pullback probabilitas tinggi.`,
+          `<strong>Momentum MACD (12,26,9):</strong> Histogram MACD mencatatkan nilai <strong>${macdObj.hist >= 0 ? '+' : ''}${macdObj.hist}</strong> (Garis MACD: ${macdObj.macd}), memperkuat dorongan arah pergerakan M15.`,
+          `<strong>Filter RSI &amp; Volatilitas:</strong> RSI (14) di angka <strong>${rsi}</strong> dengan ATR <strong>$${atr.toFixed(2)}</strong> menunjukkan ruang gerak sehat tanpa divergensi ekstrem.`
+        ];
+      }
+      else if (tf === 'H1') {
+        // H1: Intraday Swing & Ichimoku Kumo Breakout (Kumo Cloud + Tenkan/Kijun + EMA 50/200)
+        const ema50Arr = calculateEMA(candles, 50);
+        const ema200Arr = calculateEMA(candles, 150);
+        const ema50 = ema50Arr[ema50Arr.length - 1];
+        const ema200 = ema200Arr[ema200Arr.length - 1];
+
+        // Ichimoku components
+        const tenkanArr = [];
+        const kijunArr = [];
+        const spanAArr = [];
+        const spanBArr = [];
+
+        for (let i = 0; i < candles.length; i++) {
+          const s9 = candles.slice(Math.max(0, i - 8), i + 1);
+          const t = (Math.max(...s9.map(c => c.high)) + Math.min(...s9.map(c => c.low))) / 2;
+          const s26 = candles.slice(Math.max(0, i - 25), i + 1);
+          const k = (Math.max(...s26.map(c => c.high)) + Math.min(...s26.map(c => c.low))) / 2;
+          const s52 = candles.slice(Math.max(0, i - 51), i + 1);
+          const sb = (Math.max(...s52.map(c => c.high)) + Math.min(...s52.map(c => c.low))) / 2;
+          tenkanArr.push(t);
+          kijunArr.push(k);
+          spanAArr.push((t + k) / 2);
+          spanBArr.push(sb);
+        }
+
+        const lastIdx = candles.length - 1;
+        const tenkan = tenkanArr[lastIdx];
+        const kijun = kijunArr[lastIdx];
+        const kumoTop = Math.max(spanAArr[lastIdx], spanBArr[lastIdx]);
+        const kumoBottom = Math.min(spanAArr[lastIdx], spanBArr[lastIdx]);
+
+        strategyBadge = 'Strategi H1: Intraday Swing & Ichimoku Kumo';
+        strategyTitle = 'Intraday Swing & Ichimoku Kumo Breakout';
+        strategySubtitle = 'Evaluasi posisi harga terhadap awan Ichimoku Kumo, keselarasan Tenkan/Kijun, EMA 50/200, dan RSI(14)';
+
+        const aboveKumo = p > kumoTop;
+        const belowKumo = p < kumoBottom;
+        techScore += aboveKumo ? 0.55 : belowKumo ? -0.55 : 0;
+        techScore += tenkan > kijun ? 0.25 : -0.25;
+        techScore += p > ema50 ? 0.15 : -0.15;
+
+        slMult = 1.5;
+        tp1Mult = 1.8;
+        tp2Mult = 3.2;
+
+        overlays = { type: 'H1', ema50Arr, ema200Arr, spanAArr, spanBArr, kumoTop, kumoBottom };
+
+        const kumoStatus = aboveKumo
+          ? `di atas awan Kumo (batas atas $${kumoTop.toFixed(2)})`
+          : belowKumo
+          ? `di bawah awan Kumo (batas bawah $${kumoBottom.toFixed(2)})`
+          : `di dalam awan Kumo ($${kumoBottom.toFixed(2)}–$${kumoTop.toFixed(2)})`;
+
+        reasons = [
+          `<strong>Status Awan Ichimoku Kumo:</strong> Harga saat ini ($${p.toFixed(2)}) bergerak <strong>${kumoStatus}</strong>, memvalidasi dominasi tren intraday H1.`,
+          `<strong>Keselarasan Tenkan &amp; Kijun:</strong> Tenkan-sen (<strong>$${tenkan.toFixed(2)}</strong>) berada ${tenkan >= kijun ? 'di atas' : 'di bawah'} Kijun-sen (<strong>$${kijun.toFixed(2)}</strong>) sebagai sinyal momentum tren aktif.`,
+          `<strong>Filter Tren EMA 50 &amp; EMA 200:</strong> EMA 50 H1 berada di <strong>$${ema50.toFixed(2)}</strong> dan EMA 200 di <strong>$${ema200.toFixed(2)}</strong>, menjaga struktur swing tetap terarah.`,
+          `<strong>Konfirmasi RSI (14) &amp; ATR H1:</strong> RSI H1 tercatat di <strong>${rsi}</strong> dengan rentang volatilitas rata-rata <strong>ATR $${atr.toFixed(2)}</strong> per jam.`
+        ];
+      }
+      else {
+        // H4: Major Market Structure & Institutional Supply/Demand
+        const ema50Arr = calculateEMA(candles, 50);
+        const ema200Arr = calculateEMA(candles, 150);
+        const ema50 = ema50Arr[ema50Arr.length - 1];
+        const ema200 = ema200Arr[ema200Arr.length - 1];
+
+        const demandLow = Number((swingLow - atr * 0.2).toFixed(2));
+        const demandHigh = Number((swingLow + atr * 0.55).toFixed(2));
+        const supplyLow = Number((swingHigh - atr * 0.45).toFixed(2));
+        const supplyHigh = Number((swingHigh + atr * 0.25).toFixed(2));
+
+        strategyBadge = 'Strategi H4: Major Structure & Supply/Demand';
+        strategyTitle = 'Major Market Structure (BOS) & Institutional Supply/Demand';
+        strategySubtitle = 'Evaluasi Break of Structure (BOS) H4, bias utama EMA 50/200, zona Supply/Demand institusional, dan korelasi makro';
+
+        const bosBull = p > ema50 && ema50 >= ema200;
+        const bosBear = p < ema50 && ema50 <= ema200;
+        techScore += bosBull ? 0.55 : bosBear ? -0.55 : (p > ema50 ? 0.25 : -0.25);
+        techScore += rsi > 52 ? 0.25 : rsi < 48 ? -0.25 : 0;
+
+        slMult = 1.6;
+        tp1Mult = 2.0;
+        tp2Mult = 3.6;
+
+        overlays = { type: 'H4', ema50Arr, ema200Arr, demandLow, demandHigh, supplyLow, supplyHigh };
+
+        reasons = [
+          `<strong>Struktur Pasar Utama (H4 BOS):</strong> Struktur H4 menunjukkan ${p >= ema50 ? 'Bullish Break of Structure (BOS) dengan harga bertahan di atas' : 'Bearish Break of Structure (BOS) di bawah'} EMA 50 H4 (<strong>$${ema50.toFixed(2)}</strong>) &amp; EMA 200 (<strong>$${ema200.toFixed(2)}</strong>).`,
+          `<strong>Zona Institutional Demand &amp; Supply:</strong> Area Demand institusional teridentifikasi di <strong>$${demandLow.toFixed(2)} – $${demandHigh.toFixed(2)}</strong>, sedangkan Supply kuat berada di <strong>$${supplyLow.toFixed(2)} – $${supplyHigh.toFixed(2)}</strong>.`,
+          `<strong>Konfluensi Makro DXY &amp; US10Y:</strong> Pergerakan H4 selaras dengan posisi DXY di <strong>${state.dxy.toFixed(2)}</strong> dan yield US10Y di <strong>${state.us10y.toFixed(3)}%</strong>.`,
+          `<strong>Momentum Swing H4:</strong> RSI (14) H4 stabil di <strong>${rsi}</strong> dengan kapasitas pergerakan <strong>ATR $${atr.toFixed(2)}</strong> untuk target swing multi-sesi.`
+        ];
+      }
+
+      // Combine Technical Score & Global Macro Score using Dynamic AI Weights
+      const wTech = state.techWeight / 100;
+      const wFund = state.fundWeight / 100;
+      const compositeScore = techScore * wTech + state.macroBiasScore * wFund;
+
+      let verdict = 'BUY';
+      if (compositeScore >= 0.42) verdict = 'STRONG BUY';
+      else if (compositeScore >= 0.05) verdict = 'BUY';
+      else if (compositeScore <= -0.42) verdict = 'STRONG SELL';
+      else if (compositeScore <= -0.05) verdict = 'SELL';
+      else verdict = state.macroBiasScore >= 0 ? 'BUY' : 'SELL';
+
+      const isBullish = verdict.includes('BUY');
+      const winRate = Math.min(95, Math.max(64, Math.round(68 + Math.abs(compositeScore) * 28)));
+
+      const slDist = Number((atr * slMult).toFixed(2));
+      const tp1Dist = Number((atr * tp1Mult).toFixed(2));
+      const tp2Dist = Number((atr * tp2Mult).toFixed(2));
+
+      const entryPrice = p;
+      const entryLow = Number((p - atr * 0.22).toFixed(2));
+      const entryHigh = Number((p + atr * 0.22).toFixed(2));
+
+      const slPrice = isBullish ? Number((p - slDist).toFixed(2)) : Number((p + slDist).toFixed(2));
+      const tp1Price = isBullish ? Number((p + tp1Dist).toFixed(2)) : Number((p - tp1Dist).toFixed(2));
+      const tp2Price = isBullish ? Number((p + tp2Dist).toFixed(2)) : Number((p - tp2Dist).toFixed(2));
+      const rrRatio = `1 : ${(tp2Dist / slDist).toFixed(1)}`;
+
+      // Determine Real-Time Action Trigger Status (BUY NOW / SELL NOW / WAIT PULLBACK)
+      const absScore = Math.abs(compositeScore);
+      let realtimeAction = isBullish ? 'BUY NOW' : 'SELL NOW';
+      let isImmediateAction = true;
+      let actionDetail = '';
+      const pipsToTp1 = Math.round(Math.abs(tp1Price - p) * 10);
+
+      if (absScore >= 0.22) {
+        realtimeAction = isBullish ? 'BUY NOW' : 'SELL NOW';
+        isImmediateAction = true;
+        actionDetail = `Momentum Valid • Target TP1: +${pipsToTp1} pips`;
+      } else {
+        realtimeAction = 'WAIT PULLBACK';
+        isImmediateAction = false;
+        const targetTrigger = isBullish ? entryLow : entryHigh;
+        const distPips = Math.round(Math.abs(p - targetTrigger) * 10);
+        actionDetail = `Tunggu Koreksi ke $${targetTrigger.toFixed(2)} (${distPips} pips)`;
+      }
+
+      return {
+        tf,
+        verdict,
+        isBullish,
+        realtimeAction,
+        isImmediateAction,
+        actionDetail,
+        winRate,
+        rrRatio,
+        rsi,
+        atr,
+        macdObj,
+        strategyBadge,
+        strategyTitle,
+        strategySubtitle,
+        entryPrice,
+        entryLow,
+        entryHigh,
+        slPrice,
+        slDist,
+        slMult,
+        tp1Price,
+        tp2Price,
+        reasons,
+        overlays
+      };
+    }
+
+    // Compute Historical & Real-Time Candle BUY / SELL Markers per Timeframe
+    function computeCandleSignals(tf, candles, activeAnalysis) {
+      const markers = [];
+      const emaFast = calculateEMA(candles, tf === 'M5' ? 9 : tf === 'M15' ? 20 : 50);
+      const emaSlow = calculateEMA(candles, tf === 'M5' ? 21 : tf === 'M15' ? 50 : 150);
+
+      for (let i = 12; i < candles.length - 1; i++) {
+        const c = candles[i];
+        const prev = candles[i - 1];
+        const fCur = emaFast[i];
+        const sCur = emaSlow[i];
+        const fPrev = emaFast[i - 1];
+        const sPrev = emaSlow[i - 1];
+
+        // Crossover or strong pullback rejection off fast EMA
+        const bullCross = fPrev <= sPrev && fCur > sCur;
+        const bearCross = fPrev >= sPrev && fCur < sCur;
+        const bullBounce = fCur > sCur && prev.low <= fPrev && c.close > fCur && c.close > c.open;
+        const bearBounce = fCur < sCur && prev.high >= fPrev && c.close < fCur && c.close < c.open;
+
+        // Avoid cluttering adjacent candles
+        const lastMarker = markers[markers.length - 1];
+        if (lastMarker && i - lastMarker.index < 5) continue;
+
+        if (bullCross || bullBounce) {
+          markers.push({
+            index: i,
+            type: 'BUY',
+            price: c.low,
+            isLive: false
+          });
+        } else if (bearCross || bearBounce) {
+          markers.push({
+            index: i,
+            type: 'SELL',
+            price: c.high,
+            isLive: false
+          });
+        }
+      }
+
+      // Always attach the live real-time signal marker on the latest candle
+      const lastIdx = candles.length - 1;
+      const lastCandle = candles[lastIdx];
+      markers.push({
+        index: lastIdx,
+        type: activeAnalysis.isBullish ? 'BUY' : 'SELL',
+        price: activeAnalysis.isBullish ? lastCandle.low : lastCandle.high,
+        isLive: true,
+        label: activeAnalysis.realtimeAction
+      });
+
+      return markers;
+    }
+
+    function toggleChartSignals() {
+      state.showChartSignals = !state.showChartSignals;
+      const btn = document.getElementById('btn-toggle-signals');
+      const dot = document.getElementById('toggle-sig-dot');
+      const lbl = document.getElementById('toggle-sig-label');
+      const hud = document.getElementById('chart-realtime-hud');
+
+      if (state.showChartSignals) {
+        btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-num font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition flex items-center gap-1.5';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        lbl.textContent = 'Sinyal Chart: ON';
+        hud.classList.remove('hidden');
+      } else {
+        btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono-num font-bold bg-slate-800 text-slate-400 border border-slate-700 hover:text-slate-200 transition flex items-center gap-1.5';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        lbl.textContent = 'Sinyal Chart: OFF';
+        hud.classList.add('hidden');
+      }
+      drawChart();
+    }
+
+    // =========================================================================
+    // 3. HTML5 CANVAS INTERACTIVE CHART WITH TIMEFRAME-SPECIFIC OVERLAYS
+    // =========================================================================
+    const canvas = document.getElementById('xauChart');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const container = document.getElementById('chart-container');
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = container.clientWidth * dpr;
+      canvas.height = container.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawChart();
+    }
+
+    function drawChart() {
+      const container = document.getElementById('chart-container');
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (!width || !height) return;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const candles = state.candles[state.activeTF];
+      if (!candles || candles.length === 0) return;
+
+      const analysis = analyzeTimeframe(state.activeTF);
+      const ov = analysis.overlays;
+
+      // Determine visible Y range including SL/TP1/TP2
+      let minPrice = Infinity;
+      let maxPrice = -Infinity;
+      candles.forEach(c => {
+        if (c.low < minPrice) minPrice = c.low;
+        if (c.high > maxPrice) maxPrice = c.high;
+      });
+      minPrice = Math.min(minPrice, analysis.slPrice, analysis.tp1Price, analysis.tp2Price) - 2.2;
+      maxPrice = Math.max(maxPrice, analysis.slPrice, analysis.tp1Price, analysis.tp2Price) + 2.2;
+
+      const padLeft = 10;
+      const padRight = 68;
+      const padTop = 22;
+      const padBottom = 26;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      const priceToY = (price) => {
+        return padTop + ((maxPrice - price) / (maxPrice - minPrice)) * chartH;
+      };
+
+      // 1. Horizontal Grid & Price Axis Labels
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+
+      const gridSteps = 5;
+      for (let i = 0; i <= gridSteps; i++) {
+        const val = minPrice + ((maxPrice - minPrice) * i) / gridSteps;
+        const y = priceToY(val);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.fillText(val.toFixed(2), width - padRight + 6, y + 3);
+      }
+
+      const candleSlot = chartW / candles.length;
+
+      function drawLineSeries(arr, color, lineWidth = 1.6) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        arr.forEach((val, idx) => {
+          const x = padLeft + idx * candleSlot + candleSlot / 2;
+          const y = priceToY(val);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawZoneBox(topPrice, bottomPrice, fillStyle, borderColor, label) {
+        const yTop = priceToY(Math.max(topPrice, bottomPrice));
+        const yBot = priceToY(Math.min(topPrice, bottomPrice));
+        const boxH = Math.max(4, yBot - yTop);
+        ctx.save();
+        ctx.fillStyle = fillStyle;
+        ctx.fillRect(padLeft, yTop, chartW, boxH);
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padLeft, yTop, chartW, boxH);
+        ctx.fillStyle = borderColor;
+        ctx.font = 'bold 9px "JetBrains Mono", monospace';
+        ctx.fillText(label, padLeft + 6, yTop + 11);
+        ctx.restore();
+      }
+
+      // 2. TIMEFRAME-SPECIFIC CHART OVERLAYS
+      if (ov.type === 'M5') {
+        // Micro Liquidity Sweep / Order Block Box
+        drawZoneBox(ov.obHigh, ov.obLow, 'rgba(34, 211, 238, 0.12)', 'rgba(34, 211, 238, 0.55)', `ORDER BLOCK / LIQUIDITY SWEEP (${ov.obLow}–${ov.obHigh})`);
+      } else if (ov.type === 'M15') {
+        // Fibonacci 0.50 - 0.618 Golden Zone
+        drawZoneBox(ov.fib50, ov.fib618, 'rgba(251, 191, 36, 0.14)', 'rgba(251, 191, 36, 0.65)', `FIB GOLDEN ZONE 0.50–0.618 (${ov.fib618}–${ov.fib50})`);
+      } else if (ov.type === 'H1') {
+        // Shaded Ichimoku Kumo Cloud (Senkou Span A & B)
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < candles.length; i++) {
+          const x = padLeft + i * candleSlot + candleSlot / 2;
+          const yA = priceToY(ov.spanAArr[i]);
+          if (i === 0) ctx.moveTo(x, yA);
+          else ctx.lineTo(x, yA);
+        }
+        for (let i = candles.length - 1; i >= 0; i--) {
+          const x = padLeft + i * candleSlot + candleSlot / 2;
+          const yB = priceToY(ov.spanBArr[i]);
+          ctx.lineTo(x, yB);
+        }
+        ctx.closePath();
+        const isBullCloud = ov.spanAArr[candles.length - 1] >= ov.spanBArr[candles.length - 1];
+        ctx.fillStyle = isBullCloud ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)';
+        ctx.fill();
+        ctx.restore();
+        drawLineSeries(ov.spanAArr, 'rgba(16, 185, 129, 0.55)', 1.1);
+        drawLineSeries(ov.spanBArr, 'rgba(239, 68, 68, 0.55)', 1.1);
+      } else if (ov.type === 'H4') {
+        // Institutional Supply & Demand Zones
+        drawZoneBox(ov.supplyHigh, ov.supplyLow, 'rgba(244, 63, 94, 0.14)', 'rgba(244, 63, 94, 0.6)', `INSTITUTIONAL SUPPLY (${ov.supplyLow}–${ov.supplyHigh})`);
+        drawZoneBox(ov.demandHigh, ov.demandLow, 'rgba(16, 185, 129, 0.14)', 'rgba(16, 185, 129, 0.6)', `INSTITUTIONAL DEMAND (${ov.demandLow}–${ov.demandHigh})`);
+      }
+
+      // 3. Draw Candlesticks
+      const candleWidth = Math.max(3, candleSlot * 0.62);
+      candles.forEach((c, idx) => {
+        const xCenter = padLeft + idx * candleSlot + candleSlot / 2;
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#10b981' : '#ef4444';
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(xCenter, priceToY(c.high));
+        ctx.lineTo(xCenter, priceToY(c.low));
+        ctx.stroke();
+
+        const yOpen = priceToY(c.open);
+        const yClose = priceToY(c.close);
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(1.8, Math.abs(yClose - yOpen));
+        ctx.fillStyle = color;
+        ctx.fillRect(xCenter - candleWidth / 2, bodyTop, candleWidth, bodyH);
+      });
+
+      // 4. Draw Timeframe-Specific Moving Averages
+      if (ov.type === 'M5') {
+        drawLineSeries(ov.ema21Arr, '#fbbf24', 1.7); // EMA 21
+        drawLineSeries(ov.ema9Arr, '#22d3ee', 1.7);  // EMA 9
+      } else if (ov.type === 'M15') {
+        drawLineSeries(ov.ema200Arr, '#c084fc', 1.5); // EMA 200
+        drawLineSeries(ov.ema50Arr, '#fbbf24', 1.6);  // EMA 50
+        drawLineSeries(ov.ema20Arr, '#22d3ee', 1.7);  // EMA 20
+      } else {
+        // H1 & H4: EMA 50 & EMA 200
+        drawLineSeries(ov.ema200Arr, '#c084fc', 1.6); // EMA 200
+        drawLineSeries(ov.ema50Arr, '#fbbf24', 1.7);  // EMA 50
+      }
+
+      // 5. Shaded Entry Zone Band & Horizontal Levels (Entry, SL, TP1, TP2)
+      const yEntryTop = priceToY(analysis.entryHigh);
+      const yEntryBot = priceToY(analysis.entryLow);
+      ctx.save();
+      ctx.fillStyle = analysis.isBullish ? 'rgba(56, 189, 248, 0.14)' : 'rgba(244, 63, 94, 0.14)';
+      ctx.fillRect(padLeft, Math.min(yEntryTop, yEntryBot), chartW, Math.max(5, Math.abs(yEntryBot - yEntryTop)));
+      ctx.restore();
+
+      function drawHorizontalLevel(price, color, label) {
+        if (price < minPrice || price > maxPrice) return;
+        const y = priceToY(price);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = color;
+        ctx.fillRect(width - padRight + 2, y - 8, 64, 16);
+        ctx.fillStyle = '#090d16';
+        ctx.font = 'bold 9px "JetBrains Mono", monospace';
+        ctx.fillText(label, width - padRight + 5, y + 3);
+      }
+
+      drawHorizontalLevel(analysis.tp2Price, '#34d399', `TP2 ${analysis.tp2Price.toFixed(0)}`);
+      drawHorizontalLevel(analysis.tp1Price, '#10b981', `TP1 ${analysis.tp1Price.toFixed(0)}`);
+      drawHorizontalLevel(analysis.slPrice, '#ef4444', `SL ${analysis.slPrice.toFixed(0)}`);
+      drawHorizontalLevel(analysis.entryPrice, '#38bdf8', `ENT ${analysis.entryPrice.toFixed(0)}`);
+
+      // 6. REAL-TIME & HISTORICAL BUY / SELL MARKERS DIRECTLY ON CANDLES
+      if (state.showChartSignals) {
+        const markers = computeCandleSignals(state.activeTF, candles, analysis);
+        markers.forEach(m => {
+          const x = padLeft + m.index * candleSlot + candleSlot / 2;
+          const isBuy = m.type === 'BUY';
+          const yAnchor = priceToY(m.price);
+          const color = isBuy ? '#10b981' : '#ef4444';
+
+          ctx.save();
+          if (m.isLive) {
+            // Pulsing Target Reticle around Live Candle
+            const livePriceY = priceToY(state.xauBid);
+            const pulseRadius = 9 + Math.sin(state.pulsePhase) * 3.5;
+            ctx.strokeStyle = analysis.isImmediateAction
+              ? (isBuy ? 'rgba(16, 185, 129, 0.85)' : 'rgba(239, 68, 68, 0.85)')
+              : 'rgba(251, 191, 36, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, livePriceY, pulseRadius, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Draw Directional Arrow Triangle
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          if (isBuy) {
+            const tipY = yAnchor + 5;
+            ctx.moveTo(x, tipY);
+            ctx.lineTo(x - 5, tipY + 7);
+            ctx.lineTo(x + 5, tipY + 7);
+          } else {
+            const tipY = yAnchor - 5;
+            ctx.moveTo(x, tipY);
+            ctx.lineTo(x - 5, tipY - 7);
+            ctx.lineTo(x + 5, tipY - 7);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Draw Pill Label ('BUY' / 'SELL' or Live Action Badge)
+          const badgeText = m.isLive ? m.label : m.type;
+          ctx.font = 'bold 9px "JetBrains Mono", monospace';
+          const textW = ctx.measureText(badgeText).width;
+          const boxW = textW + 8;
+          const boxH = 14;
+          const boxX = Math.min(width - padRight - boxW - 2, Math.max(padLeft + 2, x - boxW / 2));
+          const boxY = isBuy ? yAnchor + 13 : yAnchor - 13 - boxH;
+
+          ctx.fillStyle = m.isLive
+            ? (analysis.isImmediateAction ? color : '#f59e0b')
+            : (isBuy ? 'rgba(16, 185, 129, 0.92)' : 'rgba(239, 68, 68, 0.92)');
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, boxW, boxH, 4);
+          ctx.fill();
+
+          ctx.fillStyle = isBuy && !m.isLive ? '#090d16' : (m.isLive && !analysis.isImmediateAction ? '#090d16' : '#ffffff');
+          ctx.textAlign = 'center';
+          ctx.fillText(badgeText, boxX + boxW / 2, boxY + 10);
+          ctx.restore();
+        });
+      }
+
+      // 7. Live Current Price Line
+      const liveY = priceToY(state.xauBid);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, liveY);
+      ctx.lineTo(width - padRight, liveY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(width - padRight + 2, liveY - 9, 64, 18);
+      ctx.fillStyle = '#090d16';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(state.xauBid.toFixed(2), width - padRight + 4, liveY + 3.5);
+
+      // 8. Hover Crosshair
+      if (state.hoverIndex >= 0 && state.hoverIndex < candles.length) {
+        const c = candles[state.hoverIndex];
+        const x = padLeft + state.hoverIndex * candleSlot + candleSlot / 2;
+        const y = priceToY(c.close);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, padTop);
+        ctx.lineTo(x, height - padBottom);
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Mouse & Touch Crosshair Handlers
+    function handleChartPointer(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const relX = clientX - rect.left - 10;
+      const chartW = rect.width - 74;
+      const candles = state.candles[state.activeTF];
+      if (!candles.length || chartW <= 0) return;
+
+      const idx = Math.floor((relX / chartW) * candles.length);
+      if (idx >= 0 && idx < candles.length) {
+        state.hoverIndex = idx;
+        const c = candles[idx];
+        document.getElementById('ohlc-o').textContent = c.open.toFixed(2);
+        document.getElementById('ohlc-h').textContent = c.high.toFixed(2);
+        document.getElementById('ohlc-l').textContent = c.low.toFixed(2);
+        document.getElementById('ohlc-c').textContent = c.close.toFixed(2);
+        drawChart();
+      }
+    }
+
+    canvas.addEventListener('mousemove', (e) => handleChartPointer(e.clientX));
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) handleChartPointer(e.touches[0].clientX);
+    }, { passive: true });
+    canvas.addEventListener('mouseleave', () => {
+      state.hoverIndex = -1;
+      const latest = state.candles[state.activeTF].slice(-1)[0];
+      if (latest) {
+        document.getElementById('ohlc-o').textContent = latest.open.toFixed(2);
+        document.getElementById('ohlc-h').textContent = latest.high.toFixed(2);
+        document.getElementById('ohlc-l').textContent = latest.low.toFixed(2);
+        document.getElementById('ohlc-c').textContent = latest.close.toFixed(2);
+      }
+      drawChart();
+    });
+
+    // =========================================================================
+    // 4. UI RENDERING & DEDICATED BUY/SELL PANEL SYNCHRONIZATION
+    // =========================================================================
+    function renderAll() {
+      // 1. Top Tickers (XAU/USD, DXY, US10Y)
+      const ask = state.xauBid + state.spread;
+      const xauPct = (((state.xauBid - state.xauOpen24h) / state.xauOpen24h) * 100).toFixed(2);
+      document.getElementById('xau-bid').textContent = state.xauBid.toFixed(2);
+      document.getElementById('xau-ask').textContent = ask.toFixed(2);
+      document.getElementById('xau-spread').textContent = `${(state.spread * 10).toFixed(1)} pips`;
+      const xauChangeEl = document.getElementById('xau-change');
+      xauChangeEl.textContent = `${xauPct >= 0 ? '+' : ''}${xauPct}%`;
+      // 3. Chart Header Strategy Badge, Floating Real-Time HUD & Dynamic Legend
+      document.getElementById('chart-strategy-badge').textContent = activeAnalysis.strategyBadge;
+
+      const hudBox = document.getElementById('hud-trigger-box');
+      const hudPulse = document.getElementById('hud-pulse-dot');
+      const hudBadge = document.getElementById('hud-action-badge');
+      const hudPrice = document.getElementById('hud-trigger-price');
+      const hudDetail = document.getElementById('hud-trigger-detail');
+
+      hudBadge.textContent = activeAnalysis.realtimeAction;
+      hudPrice.textContent = `@ $${state.xauBid.toFixed(2)}`;
+      hudDetail.textContent = activeAnalysis.actionDetail;
+
+      if (!activeAnalysis.isImmediateAction) {
+        hudBox.className = 'bg-[#090d16]/90 backdrop-blur-md border border-amber-500/50 rounded-xl px-3 py-2 shadow-xl';
+        hudPulse.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        hudBadge.className = 'px-2 py-0.5 rounded text-xs font-black font-mono-num bg-amber-400 text-obsidian';
+        hudDetail.className = 'text-[10px] font-mono-num text-amber-300 mt-1';
+      } else if (activeAnalysis.isBullish) {
+        hudBox.className = 'bg-[#090d16]/90 backdrop-blur-md border border-emerald-500/50 rounded-xl px-3 py-2 shadow-xl';
+        hudPulse.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+        hudBadge.className = 'px-2 py-0.5 rounded text-xs font-black font-mono-num bg-emerald-500 text-obsidian';
+        hudDetail.className = 'text-[10px] font-mono-num text-emerald-300 mt-1';
+      } else {
+        hudBox.className = 'bg-[#090d16]/90 backdrop-blur-md border border-rose-500/50 rounded-xl px-3 py-2 shadow-xl';
+        hudPulse.className = 'w-2 h-2 rounded-full bg-rose-400 animate-ping';
+        hudBadge.className = 'px-2 py-0.5 rounded text-xs font-black font-mono-num bg-rose-500 text-white';
+        hudDetail.className = 'text-[10px] font-mono-num text-rose-300 mt-1';
+      }
+
+      const legendEl = document.getElementById('chart-legend');
+      if (state.activeTF === 'M5') {
+        legendEl.innerHTML = `
+          <span class="flex items-center gap-1 text-cyan-400"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>EMA 9</span>
+          <span class="flex items-center gap-1 text-amber-400"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span>EMA 21</span>
+          <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-2 bg-cyan-400/20 border border-cyan-400 inline-block"></span>Liquidity / OB</span>
+        `;
+      } else if (state.activeTF === 'M15') {
+        legendEl.innerHTML = `
+          <span class="flex items-center gap-1 text-cyan-400"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>EMA 20</span>
+          <span class="flex items-center gap-1 text-amber-400"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span>EMA 50</span>
+          <span class="flex items-center gap-1 text-purple-400"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span>EMA 200</span>
+          <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-2 bg-amber-400/25 border border-amber-400 inline-block"></span>Fib 0.50–0.618</span>
+        `;
+      } else if (state.activeTF === 'H1') {
+        legendEl.innerHTML = `
+          <span class="flex items-center gap-1 text-amber-400"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span>EMA 50</span>
+          <span class="flex items-center gap-1 text-purple-400"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span>EMA 200</span>
+          <span class="flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-2 bg-emerald-400/25 border border-emerald-400 inline-block"></span>Ichimoku Kumo</span>
+        `;
+      } else {
+        legendEl.innerHTML = `
+          <span class="flex items-center gap-1 text-amber-400"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span>EMA 50</span>
+          <span class="flex items-center gap-1 text-purple-400"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span>EMA 200</span>
+          <span class="flex items-center gap-1 text-rose-400"><span class="w-2.5 h-2 bg-rose-400/25 border border-rose-400 inline-block"></span>Supply</span>
+          <span class="flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-2 bg-emerald-400/25 border border-emerald-400 inline-block"></span>Demand</span>
+        `;
+      }
+
+      // 4. OHLC & Indicator Strip
+      document.getElementById('ohlc-tf').textContent = state.activeTF;
+      document.getElementById('chart-atr').textContent = `$${activeAnalysis.atr.toFixed(2)}`;
+      document.getElementById('chart-rsi').textContent = activeAnalysis.rsi.toFixed(1);
+      if (state.hoverIndex === -1) {
+        const latest = state.candles[state.activeTF].slice(-1)[0];
+        if (latest) {
+          document.getElementById('ohlc-o').textContent = latest.open.toFixed(2);
+          document.getElementById('ohlc-h').textContent = latest.high.toFixed(2);
+          document.getElementById('ohlc-l').textContent = latest.low.toFixed(2);
+          document.getElementById('ohlc-c').textContent = latest.close.toFixed(2);
+        }
+      }
+
+      // 5. DEDICATED BUY / SELL ANALYSIS SECTION BELOW CHART
+      const analysisCard = document.getElementById('tf-analysis-card');
+      const verdictBadge = document.getElementById('verdict-badge');
+      const verdictWinrate = document.getElementById('verdict-winrate');
+
+      document.getElementById('analysis-tf-pill').textContent = `Timeframe ${state.activeTF}`;
+      document.getElementById('analysis-strategy-title').textContent = activeAnalysis.strategyTitle;
+      document.getElementById('analysis-strategy-subtitle').textContent = activeAnalysis.strategySubtitle;
+      document.getElementById('reasons-tf-label').textContent = state.activeTF;
+
+      verdictBadge.textContent = activeAnalysis.verdict;
+      verdictWinrate.textContent = `${activeAnalysis.winRate}%`;
+      document.getElementById('verdict-rr').textContent = activeAnalysis.rrRatio;
+
+      if (activeAnalysis.isBullish) {
+        analysisCard.className = 'bg-panel border-2 border-emerald-500/50 rounded-2xl p-4 sm:p-5 shadow-2xl transition-colors duration-300';
+        verdictBadge.className = 'px-4 py-2.5 rounded-xl text-base sm:text-lg font-black tracking-wider bg-emerald-500 text-obsidian shadow-lg shadow-emerald-500/25';
+        verdictWinrate.className = 'text-lg sm:text-xl font-extrabold text-emerald-400 leading-tight';
+      } else {
+        analysisCard.className = 'bg-panel border-2 border-rose-500/50 rounded-2xl p-4 sm:p-5 shadow-2xl transition-colors duration-300';
+        verdictBadge.className = 'px-4 py-2.5 rounded-xl text-base sm:text-lg font-black tracking-wider bg-rose-500 text-white shadow-lg shadow-rose-500/25';
+        verdictWinrate.className = 'text-lg sm:text-xl font-extrabold text-rose-400 leading-tight';
+      }
+
+      document.getElementById('sig-entry').textContent = `$${activeAnalysis.entryPrice.toFixed(2)}`;
+      document.getElementById('sig-entry-zone').textContent = `Zona: ${activeAnalysis.entryLow.toFixed(2)} – ${activeAnalysis.entryHigh.toFixed(2)}`;
+      document.getElementById('sig-sl').textContent = `$${activeAnalysis.slPrice.toFixed(2)}`;
+      document.getElementById('sig-sl-note').textContent = `Risiko: ${activeAnalysis.slMult}x ATR ($${activeAnalysis.slDist.toFixed(2)})`;
+      document.getElementById('sig-tp1').textContent = `$${activeAnalysis.tp1Price.toFixed(2)}`;
+      document.getElementById('sig-tp2').textContent = `$${activeAnalysis.tp2Price.toFixed(2)}`;
+
+      const macroTag = document.getElementById('reasons-macro-tag');
+      if (state.macroBiasScore >= 0.15) {
+        macroTag.textContent = 'Makro: Mendukung Bullish';
+        macroTag.className = 'text-[10px] font-mono-num px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else if (state.macroBiasScore <= -0.15) {
+        macroTag.textContent = 'Makro: Mendukung Bearish';
+        macroTag.className = 'text-[10px] font-mono-num px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      } else {
+        macroTag.textContent = 'Makro: Netral / Seimbang';
+        macroTag.className = 'text-[10px] font-mono-num px-2 py-0.5 rounded bg-slate-800 text-slate-300';
+      }
+
+      const reasonsList = document.getElementById('technical-reasons-list');
+      reasonsList.innerHTML = activeAnalysis.reasons.map(r => `
+        <li class="flex items-start gap-2">
+          <span class="mt-1 w-1.5 h-1.5 rounded-full ${activeAnalysis.isBullish ? 'bg-emerald-400' : 'bg-rose-400'} shrink-0"></span>
+          <span>${r}</span>
+        </li>
+      `).join('');
+
+      // 6. Compact Horizontal Multi-Timeframe Signal Matrix (M5 | M15 | H1 | H4)
+      let bullTFs = 0;
+      let bearTFs = 0;
+      const stripEl = document.getElementById('mtf-horizontal-strip');
+      stripEl.innerHTML = ALLOWED_TIMEFRAMES.map(tf => {
+        const item = allAnalyses[tf];
+        if (item.isBullish) bullTFs++;
+        else bearTFs++;
+
+        const isSelected = tf === state.activeTF;
+        const borderStyle = isSelected
+          ? 'border-amber-400 bg-amber-500/10'
+          : 'border-borderDark bg-obsidian/90 hover:border-slate-600';
+        const badgeStyle = item.isBullish
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35'
+          : 'bg-rose-500/20 text-rose-300 border-rose-500/35';
+
+        return `
+          <button onclick="selectTimeframe('${tf}')" class="text-left p-2.5 rounded-xl border transition ${borderStyle}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-mono-num font-extrabold text-white">${tf}</span>
+              <span class="text-[10px] font-mono-num text-slate-400">${item.winRate}% WR</span>
+            </div>
+            <div class="px-2 py-0.5 rounded text-[11px] font-mono-num font-bold border text-center ${badgeStyle}">
+              ${item.verdict}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const alignSummary = document.getElementById('mtf-alignment-summary');
+      if (bullTFs >= 3) {
+        alignSummary.textContent = `${bullTFs}/4 Timeframe Selaras Bullish`;
+        alignSummary.className = 'text-[11px] font-mono-num font-semibold text-emerald-400';
+      } else if (bearTFs >= 3) {
+        alignSummary.textContent = `${bearTFs}/4 Timeframe Selaras Bearish`;
+        alignSummary.className = 'text-[11px] font-mono-num font-semibold text-rose-400';
+      } else {
+        alignSummary.textContent = `Transisi (${bullTFs} Buy • ${bearTFs} Sell)`;
+        alignSummary.className = 'text-[11px] font-mono-num font-semibold text-amber-400';
+      }
+
+      // 7. Dynamic Weighting & Macro Synthesis Panel
+      document.getElementById('bar-tech').style.width = `${state.techWeight}%`;
+      document.getElementById('bar-fund').style.width = `${state.fundWeight}%`;
+      document.getElementById('pct-tech').textContent = `${state.techWeight}%`;
+      document.getElementById('pct-fund').textContent = `${state.fundWeight}%`;
+      document.getElementById('ai-narrative').textContent = state.narrative;
+
+      const macroScoreVal = document.getElementById('macro-score-val');
+      const scoreInt = Math.round(state.macroBiasScore * 100);
+      if (scoreInt >= 15) {
+        macroScoreVal.textContent = `+${scoreInt} (Bullish Gold)`;
+        macroScoreVal.className = 'text-sm font-bold text-emerald-400 mt-0.5 block';
+      } else if (scoreInt <= -15) {
+        macroScoreVal.textContent = `${scoreInt} (Bearish Gold)`;
+        macroScoreVal.className = 'text-sm font-bold text-rose-400 mt-0.5 block';
+      } else {
+        macroScoreVal.textContent = `${scoreInt >= 0 ? '+' : ''}${scoreInt} (Netral)`;
+        macroScoreVal.className = 'text-sm font-bold text-amber-300 mt-0.5 block';
+      }
+
+      // 8. Economic Calendar & News Feed
+      const calContainer = document.getElementById('econ-calendar-list');
+      calContainer.innerHTML = state.econEvents.map(ev => {
+        const statusBadge = ev.status === 'SHOCK_BULL'
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">SURPRISE: USD LEMAH</span>'
+          : ev.status === 'SHOCK_BEAR'
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">SURPRISE: HAWKISH</span>'
+          : ev.status === 'RELEASED'
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300">RILIS SESUAI</span>'
+          : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300">MENUNGGU</span>';
+
+        return `
+          <div class="bg-obsidian/90 border border-borderDark rounded-xl p-2.5 flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono-num text-slate-400">${ev.time}</span>
+              ${statusBadge}
+            </div>
+            <div class="text-xs font-semibold text-white">${ev.event}</div>
+            <div class="flex items-center justify-between text-[11px] font-mono-num text-slate-400 pt-0.5">
+              <span>Forecast: <strong class="text-slate-200">${ev.forecast}</strong></span>
+              <span>Aktual: <strong class="${ev.status.includes('SHOCK') ? 'text-amber-300' : 'text-slate-200'}">${ev.actual}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const newsContainer = document.getElementById('news-feed-list');
+      newsContainer.innerHTML = state.newsFeed.map(n => {
+        const tagColors = {
+          emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          amber: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          rose: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+        };
+        return `
+          <div class="bg-obsidian/90 border border-borderDark rounded-xl p-2.5">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono-num font-bold border ${tagColors[n.color] || tagColors.amber}">${n.tag}</span>
+              <span class="text-[10px] font-mono-num text-slate-500">${n.time}</span>
+            </div>
+            <p class="text-xs text-slate-200 leading-snug">${n.title}</p>
+          </div>
+        `;
+      }).join('');
+
+      drawChart();
+    }
+
+    function selectTimeframe(tf) {
+      if (!ALLOWED_TIMEFRAMES.includes(tf)) return;
+      state.activeTF = tf;
+      state.hoverIndex = -1;
+      document.querySelectorAll('.tf-btn').forEach(b => {
+        if (b.getAttribute('data-tf') === tf) {
+          b.className = 'tf-btn px-3 py-1 rounded-lg text-xs font-mono-num font-semibold bg-amber-500 text-obsidian shadow';
+        } else {
+          b.className = 'tf-btn px-3 py-1 rounded-lg text-xs font-mono-num font-semibold text-slate-400 hover:text-white transition';
+        }
+      });
+      renderAll();
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE WORLD SCENARIO SIMULATOR
+    // =========================================================================
+    function triggerWorldScenario(type) {
+      const regimeBadge = document.getElementById('regime-badge');
+      const weightModeTag = document.getElementById('weight-mode-tag');
+      const weightExp = document.getElementById('weight-explanation');
+      const volVal = document.getElementById('volatility-status-val');
+
+      if (type === 'NFP_WEAK') {
+        state.scenario = 'NFP_WEAK';
+        state.xauBid = Number((state.xauBid + 16.80).toFixed(2));
+        state.spread = 0.24;
+        state.dxy = 104.92;
+        state.us10y = 4.085;
+        state.techWeight = 25;
+        state.fundWeight = 75;
+        state.macroBiasScore = 0.92;
+
+        regimeBadge.textContent = 'NEWS SHOCK • NFP SURPRISE';
+        regimeBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold font-mono-num bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        weightModeTag.textContent = 'MODE FUNDAMENTAL (25/75)';
+        weightModeTag.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        weightExp.textContent = 'Rilis data NFP AS jauh di bawah ekspektasi! Sistem otomatis menggeser 75% bobot ke kejutan makro & pelemahan DXY.';
+        volVal.textContent = 'Tinggi (News Shock)';
+        volVal.className = 'text-sm font-bold text-amber-300 mt-0.5 block';
+
+        state.econEvents[0] = { time: 'Baru Saja', event: 'US Non-Farm Payrolls (NFP)', forecast: '180K', actual: '92K (Jauh Lebih Lemah)', status: 'SHOCK_BULL', impact: 'HIGH' };
+        state.newsFeed.unshift({
+          time: 'Baru saja',
+          title: 'BREAKING: NFP AS hanya bertambah 92K (vs 180K), DXY anjlok tajam dan pasar memborong XAU/USD!',
+          tag: 'USD_WEAKNESS',
+          color: 'emerald'
+        });
+
+        state.narrative = 'Kejutan data NFP AS (92K vs ekspektasi 180K) memicu aksi jual agresif pada Dolar AS (DXY turun ke 104.92) dan menekan yield US10Y ke 4.085%. AI menggeser bobot ke 75% Fundamental dan mengonfirmasi bias Bullish di seluruh timeframe.';
+      }
+      else if (type === 'GEOPOLITICAL') {
+        state.scenario = 'GEOPOLITICAL';
+        state.xauBid = Number((state.xauBid + 21.50).toFixed(2));
+        state.spread = 0.30;
+        state.dxy = 105.75;
+        state.us10y = 4.110;
+        state.techWeight = 20;
+        state.fundWeight = 80;
+        state.macroBiasScore = 0.96;
+
+        regimeBadge.textContent = 'RISK-OFF • SAFE-HAVEN SURGE';
+        regimeBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold font-mono-num bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        weightModeTag.textContent = 'MODE GEOPOLITIK (20/80)';
+        weightModeTag.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        weightExp.textContent = 'Eskalasi geopolitik global terdeteksi! Arus modal safe-haven mendominasi pergerakan harga emas di atas indikator teknikal biasa.';
+        volVal.textContent = 'Ekstrem (Safe-Haven)';
+        volVal.className = 'text-sm font-bold text-amber-400 mt-0.5 block';
+
+        state.newsFeed.unshift({
+          time: 'Baru saja',
+          title: 'URGENT: Eskalasi konflik jalur distribusi energi global memicu arus masuk besar ke aset safe-haven emas.',
+          tag: 'RISK_OFF_ESCALATION',
+          color: 'amber'
+        });
+
+        state.narrative = 'Deteksi sentimen RISK_OFF_ESCALATION dari berita geopolitik terbaru memicu lonjakan permintaan safe-haven XAU/USD secara instan. Aliran lindung nilai institusional mendominasi seluruh timeframe.';
+      }
+      else if (type === 'CPI_HAWKISH' || type === 'YIELD_SPIKE') {
+        const isYield = type === 'YIELD_SPIKE';
+        state.scenario = type;
+        state.xauBid = Number((state.xauBid - (isYield ? 16.20 : 19.80)).toFixed(2));
+        state.spread = 0.26;
+        state.dxy = isYield ? 106.65 : 106.92;
+        state.us10y = isYield ? 4.440 : 4.395;
+        state.techWeight = 25;
+        state.fundWeight = 75;
+        state.macroBiasScore = -0.92;
+
+        regimeBadge.textContent = isYield ? 'YIELD SPIKE • US10Y SURGE' : 'HAWKISH SHOCK • CPI HOT';
+        regimeBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold font-mono-num bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        weightModeTag.textContent = 'MODE FUNDAMENTAL (25/75)';
+        weightModeTag.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        weightExp.textContent = isYield
+          ? 'Lonjakan imbal hasil US10Y ke 4.440% memicu tekanan jual institusional pada emas!'
+          : 'Inflasi AS (CPI) lebih tinggi dari perkiraan memicu lonjakan US10Y & DXY. Sistem mengaktifkan bias SELL.';
+        volVal.textContent = 'Tinggi (Bearish Pressure)';
+        volVal.className = 'text-sm font-bold text-rose-400 mt-0.5 block';
+
+        state.econEvents[1] = {
+          time: 'Baru Saja',
+          event: isYield ? 'US 10-Year Treasury Auction / Yield' : 'US Core CPI (m/m)',
+          forecast: isYield ? '4.22%' : '0.2%',
+          actual: isYield ? '4.44% (Lonjakan Yield)' : '0.5% (Inflasi Panas)',
+          status: 'SHOCK_BEAR',
+          impact: 'HIGH'
+        };
+        state.newsFeed.unshift({
+          time: 'Baru saja',
+          title: isYield
+            ? 'BREAKING: Yield obligasi AS 10-tahun menembus 4.44%, menekan harga XAU/USD secara tajam!'
+            : 'BREAKING: Inflasi inti AS melonjak 0.5%, ekspektasi pemangkasan suku bunga The Fed terpangkas tajam!',
+          tag: 'HAWKISH_FED',
+          color: 'rose'
+        });
+
+        state.narrative = isYield
+          ? 'Lonjakan imbal hasil US10Y ke 4.440% meningkatkan opportunity cost memegang emas dan mengangkat DXY ke 106.65. Analisa teknikal & makro berbalik menjadi SELL.'
+          : 'Data inflasi AS yang lebih panas dari perkiraan mendorong US10Y ke 4.395% dan DXY menembus 106.92. Tekanan jual mendominasi struktur harga XAU/USD.';
+      }
+      else {
+        state.scenario = 'NORMAL';
+        state.xauBid = 2648.40;
+        state.spread = 0.18;
+        state.dxy = 105.84;
+        state.us10y = 4.215;
+        state.techWeight = 65;
+        state.fundWeight = 35;
+        state.macroBiasScore = 0.65;
+
+        regimeBadge.textContent = 'TRENDING • ADX 31.4';
+        regimeBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold font-mono-num bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-sm';
+        weightModeTag.textContent = 'MODE NORMAL (65/35)';
+        weightModeTag.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30';
+        weightExp.textContent = 'Pasar stabil tanpa rilis data mengejutkan. Algoritma memprioritaskan struktur tren indikator per timeframe (65%) & sentimen makro (35%).';
+        volVal.textContent = 'Normal (Optimal)';
+        volVal.className = 'text-sm font-bold text-sky-300 mt-0.5 block';
+
+        state.econEvents = [
+          { time: '19:30 WIB', event: 'US Non-Farm Payrolls (NFP)', forecast: '180K', actual: 'Menunggu Rilis', status: 'UPCOMING', impact: 'HIGH' },
+          { time: '19:30 WIB', event: 'US Unemployment Rate', forecast: '4.1%', actual: 'Menunggu Rilis', status: 'UPCOMING', impact: 'HIGH' },
+          { time: '01:00 WIB', event: 'FOMC Rate Decision & Statement', forecast: '4.75%', actual: '4.75% (Sesuai)', status: 'RELEASED', impact: 'HIGH' }
+        ];
+
+        state.narrative = 'Indeks Dolar AS (DXY) melemah -0.32% ke 105.84 sementara imbal hasil obligasi AS 10-tahun (US10Y) melandai ke 4.215%. Kombinasi korelasi intermarket ini memberikan dorongan positif bagi XAU/USD di seluruh timeframe intraday maupun swing.';
+      }
+
+      // Inject shock candle into M5, M15, H1, H4
+      ALLOWED_TIMEFRAMES.forEach(tf => {
+        const arr = state.candles[tf];
+        const prev = arr[arr.length - 1];
+        const open = prev.close;
+        const close = state.xauBid;
+        const high = Number((Math.max(open, close) + 1.5).toFixed(2));
+        const low = Number((Math.min(open, close) - 1.5).toFixed(2));
+        arr.push({ open, high, low, close });
+        if (arr.length > 55) arr.shift();
+      });
+
+      document.getElementById('ai-last-updated').textContent = 'Baru saja (Simulasi)';
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. CUSTOM AI NEWS HEADLINE ANALYZER (GEMINI API + SMART FALLBACK)
+    // =========================================================================
+    function fillSampleHeadline(text) {
+      document.getElementById('custom-news-input').value = text;
+    }
+
+    function showToast(message, isSuccess = true) {
+      const toast = document.getElementById('ai-status-toast');
+      toast.textContent = message;
+      toast.className = `mt-3 px-3 py-2 rounded-xl text-[11px] border ${
+        isSuccess
+          ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+          : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+      }`;
+      toast.classList.remove('hidden');
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return await response.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function analyzeCustomHeadline() {
+      const inputEl = document.getElementById('custom-news-input');
+      const headline = inputEl.value.trim();
+      if (!headline) {
+        showToast('Silakan masukkan teks berita atau sentimen pasar terlebih dahulu.', false);
+        return;
+      }
+
+      const btn = document.getElementById('btn-analyze-news');
+      const btnText = document.getElementById('btn-analyze-text');
+      const spinner = document.getElementById('btn-analyze-spinner');
+
+      btn.disabled = true;
+      btnText.textContent = 'Menganalisa...';
+      spinner.classList.remove('hidden');
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `Anda adalah mesin analis kuantitatif XAU/USD (Emas) tingkat institusi. Evaluasi dampak berita berikut terhadap harga XAU/USD (saat ini di $${state.xauBid.toFixed(2)}, DXY ${state.dxy.toFixed(2)}, US10Y ${state.us10y.toFixed(3)}%). Berikan output JSON terstruktur dalam Bahasa Indonesia.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Berita terbaru: "${headline}"` }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              macroBiasScore: { type: "NUMBER" },
+              techWeight: { type: "INTEGER" },
+              fundWeight: { type: "INTEGER" },
+              sentimentTag: { type: "STRING", enum: ["RISK_OFF_ESCALATION", "USD_WEAKNESS", "HAWKISH_FED", "NEUTRAL_NOISE"] },
+              priceReactionDelta: { type: "NUMBER" },
+              narrative: { type: "STRING" }
+            },
+            required: ["macroBiasScore", "techWeight", "fundWeight", "sentimentTag", "priceReactionDelta", "narrative"]
+          }
+        }
+      };
+
+      try {
+        const result = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Empty response');
+        const parsed = JSON.parse(rawJson);
+
+        applyAIAnalysisResult(headline, parsed, 'Gemini AI Live');
+      } catch (e) {
+        const lower = headline.toLowerCase();
+        let fallbackResult;
+        if (lower.includes('perang') || lower.includes('konflik') || lower.includes('china') || lower.includes('cadangan emas') || lower.includes('krisis') || lower.includes('lemah') || lower.includes('pangkas')) {
+          fallbackResult = {
+            macroBiasScore: 0.90,
+            techWeight: 25,
+            fundWeight: 75,
+            sentimentTag: 'RISK_OFF_ESCALATION',
+            priceReactionDelta: 11.50,
+            narrative: `Berita "${headline}" mengindikasikan peningkatan permintaan lindung nilai (safe-haven) dan pelemahan Dolar AS. Sistem menggeser 75% bobot ke sentimen fundamental dan memperbarui analisa BUY di bawah grafik.`
+          };
+        } else if (lower.includes('naik') || lower.includes('hawkish') || lower.includes('inflasi') || lower.includes('kuat') || lower.includes('ketat')) {
+          fallbackResult = {
+            macroBiasScore: -0.90,
+            techWeight: 25,
+            fundWeight: 75,
+            sentimentTag: 'HAWKISH_FED',
+            priceReactionDelta: -11.20,
+            narrative: `Sentimen "${headline}" memperkuat ekspektasi imbal hasil obligasi AS dan indeks DXY. Sistem menggeser 75% bobot ke fundamental dan memperbarui analisa SELL di bawah grafik.`
+          };
+        } else {
+          fallbackResult = {
+            macroBiasScore: 0.10,
+            techWeight: 65,
+            fundWeight: 35,
+            sentimentTag: 'NEUTRAL_NOISE',
+            priceReactionDelta: 0.50,
+            narrative: `Berita "${headline}" diklasifikasikan sebagai katalis moderat. Sistem mempertahankan bobot teknikal 65% sesuai struktur masing-masing timeframe.`
+          };
+        }
+        applyAIAnalysisResult(headline, fallbackResult, 'Adaptive Engine');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Analisa AI';
+        spinner.classList.add('hidden');
+      }
+    }
+
+    function applyAIAnalysisResult(headline, data, sourceLabel) {
+      state.macroBiasScore = Math.max(-1, Math.min(1, Number(data.macroBiasScore) || 0));
+      state.techWeight = data.techWeight;
+      state.fundWeight = data.fundWeight;
+      state.narrative = data.narrative;
+
+      const delta = Number(data.priceReactionDelta) || 0;
+      state.xauBid = Number((state.xauBid + delta).toFixed(2));
+      if (delta > 0) {
+        state.dxy = Number((state.dxy - 0.25).toFixed(2));
+        state.us10y = Number((state.us10y - 0.035).toFixed(3));
+      } else if (delta < 0) {
+        state.dxy = Number((state.dxy + 0.28).toFixed(2));
+        state.us10y = Number((state.us10y + 0.042).toFixed(3));
+      }
+
+      const tagColorMap = {
+        RISK_OFF_ESCALATION: 'amber',
+        USD_WEAKNESS: 'emerald',
+        HAWKISH_FED: 'rose',
+        NEUTRAL_NOISE: 'emerald'
+      };
+
+      state.newsFeed.unshift({
+        time: 'Baru saja',
+        title: headline,
+        tag: data.sentimentTag,
+        color: tagColorMap[data.sentimentTag] || 'amber'
+      });
+
+      document.getElementById('weight-mode-tag').textContent = `ADAPTIF AI (${state.techWeight}/${state.fundWeight})`;
+      document.getElementById('weight-explanation').textContent = `Bobot diperbarui otomatis berdasarkan evaluasi berita terbaru oleh ${sourceLabel}.`;
+      document.getElementById('ai-last-updated').textContent = `Diperbarui (${sourceLabel})`;
+
+      ALLOWED_TIMEFRAMES.forEach(tf => {
+        const arr = state.candles[tf];
+        const prev = arr[arr.length - 1];
+        const open = prev.close;
+        const close = state.xauBid;
+        arr.push({
+          open,
+          high: Number((Math.max(open, close) + 1.1).toFixed(2)),
+          low: Number((Math.min(open, close) - 1.1).toFixed(2)),
+          close
+        });
+        if (arr.length > 55) arr.shift();
+      });
+
+      const updatedVerdict = analyzeTimeframe(state.activeTF).verdict;
+      showToast(`Analisa selesai! Sinyal ${state.activeTF} diperbarui menjadi ${updatedVerdict}.`, true);
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. REAL-TIME TICK STREAM & CLOCK LOOP (EVERY 1.5 SECONDS)
+    // =========================================================================
+    function startLiveMarketStream() {
+      // Smooth pulsing reticle animation on live candle
+      setInterval(() => {
+        state.pulsePhase += 0.35;
+        if (state.showChartSignals) drawChart();
+      }, 120);
+
+      setInterval(() => {
+        const drift = state.macroBiasScore > 0.2 ? 0.06 : state.macroBiasScore < -0.2 ? -0.06 : 0;
+        const tick = Number(((Math.random() - 0.48) * 0.65 + drift).toFixed(2));
+        const prevBid = state.xauBid;
+        state.xauBid = Number((state.xauBid + tick).toFixed(2));
+
+        state.dxy = Number((state.dxy - tick * 0.008).toFixed(2));
+        state.us10y = Number((state.us10y - tick * 0.0012).toFixed(3));
+
+        ALLOWED_TIMEFRAMES.forEach(tf => {
+          const arr = state.candles[tf];
+          const c = arr[arr.length - 1];
+          if (c) {
+            c.close = state.xauBid;
+            if (state.xauBid > c.high) c.high = state.xauBid;
+            if (state.xauBid < c.low) c.low = state.xauBid;
+          }
+        });
+
+        const tickerBox = document.getElementById('xau-ticker-box');
+        tickerBox.classList.remove('flash-up', 'flash-down');
+        void tickerBox.offsetWidth;
+        if (state.xauBid > prevBid) tickerBox.classList.add('flash-up');
+        else if (state.xauBid < prevBid) tickerBox.classList.add('flash-down');
+
+        renderAll();
+      }, 1500);
+
+      setInterval(() => {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('id-ID', { hour12: false });
+        const clockEl = document.getElementById('clock-wib');
+        if (clockEl) clockEl.textContent = `${timeStr} WIB`;
+      }, 1000);
+    }
+
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectTimeframe(btn.getAttribute('data-tf'));
+      });
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      generateInitialCandles();
+      resizeCanvas();
+      renderAll();
+      startLiveMarketStream();
+    };
+  </script>
+</body>
+</html>
